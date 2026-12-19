@@ -23,6 +23,39 @@ func TestDecryptAES256Blocks(t *testing.T) {
 	}
 }
 
+func TestDecryptAES256BlocksOverlapPanics(t *testing.T) {
+	key, iv, _ := aes256IGEDecryptTestInput(48)
+
+	assertPanics := func(name string, fn func()) {
+		t.Helper()
+		defer func() {
+			if recover() == nil {
+				t.Fatalf("%s: expected panic", name)
+			}
+		}()
+		fn()
+	}
+
+	buf := make([]byte, 48)
+	assertPanics("exact overlap", func() {
+		DecryptAES256Blocks(key, iv, buf[:32], buf[:32])
+	})
+	assertPanics("dst ahead partial overlap", func() {
+		DecryptAES256Blocks(key, iv, buf[16:48], buf[:32])
+	})
+	assertPanics("src ahead partial overlap", func() {
+		DecryptAES256Blocks(key, iv, buf[:32], buf[16:48])
+	})
+	assertPanics("iv overlaps dst", func() {
+		ivBuf := make([]byte, 32)
+		src := make([]byte, 32)
+		DecryptAES256Blocks(key, ivBuf, ivBuf, src)
+	})
+
+	// Empty input is a valid no-op even when slices share a base pointer.
+	DecryptAES256Blocks(key, iv, buf[:0], buf[:0])
+}
+
 func aes256IGEDecryptTestInput(size int) (key, iv, ciphertext []byte) {
 	key = make([]byte, 32)
 	iv = make([]byte, 32)

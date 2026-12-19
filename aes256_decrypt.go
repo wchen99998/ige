@@ -26,6 +26,12 @@ func DecryptAES256Blocks(key, iv, dst, src []byte) {
 	if len(src) == 0 {
 		return
 	}
+	if slicesOverlap(dst[:len(src)], src) {
+		panic("invalid buffer overlap")
+	}
+	if slicesOverlap(dst[:len(src)], iv) {
+		panic("IV overlaps output")
+	}
 
 	if decryptAES256BlocksHardware(key, iv, dst, src) || decryptAES256SIMD(key, iv, dst, src) {
 		return

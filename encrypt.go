@@ -32,6 +32,10 @@ func (i *igeEncrypter) CryptBlocks(dst, src []byte) {
 // EncryptBlocks is a simple shorthand for IGE encrypting.
 // Note: unlike NewIGEEncrypter, EncryptBlocks does NOT COPY iv.
 // So you must not modify passed iv.
+//
+// Dst and src must not overlap (in-place multi-block encryption is not
+// supported; use AES256.Encrypt for in-place AES-256 IGE), and dst must not
+// overlap iv.
 func EncryptBlocks(block cipher.Block, iv, dst, src []byte) {
 	if err := checkIV(block, iv); err != nil {
 		panic(err.Error())
