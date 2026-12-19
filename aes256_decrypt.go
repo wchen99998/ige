@@ -23,7 +23,11 @@ func DecryptAES256Blocks(key, iv, dst, src []byte) {
 		panic("len(dst) < len(src)")
 	}
 
-	if decryptAES256BlocksHardware(key, iv, dst, src) {
+	if len(src) == 0 {
+		return
+	}
+
+	if decryptAES256BlocksHardware(key, iv, dst, src) || decryptAES256SIMD(key, iv, dst, src) {
 		return
 	}
 
